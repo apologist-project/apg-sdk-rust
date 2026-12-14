@@ -28,6 +28,7 @@ pub struct ListChatCompletionsQueryRequest {
     pub flagged: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub favorited: Option<String>,
+    /// A 2-letter code, a 3-letter code, or a locale. Matched as the stored tag.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

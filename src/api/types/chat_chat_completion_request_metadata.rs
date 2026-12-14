@@ -6,9 +6,9 @@ pub struct ChatCompletionRequestMetadata {
     pub anonymous: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub conversation: Option<String>,
-    /// ISO language code for this turn, or `auto` to detect from the prompt.
+    /// A 2-letter code, a 3-letter code, a locale, `auto`, or a language id. A numeric string is a code. The response language is the 3-letter code.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub language: Option<String>,
+    pub language: Option<ChatCompletionRequestMetadataLanguage>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_memories: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -24,6 +24,9 @@ pub struct ChatCompletionRequestMetadata {
     pub referral_code: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub shared_prompt: Option<i64>,
+    /// Optional visitor-selected responder. Null and omitted values leave routing unchanged. Any other value is used only when that responder has an active, user-selectable routing rule on this agent. Otherwise the request is rejected with "The supplied metadata.responder_id is invalid."
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub responder_id: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub translation: Option<String>,
     /// String key/value pairs substituted into `{key}` placeholders in the assembled system prompt. Never persisted; omitted from response metadata. Reserved system keys (language, bible, translation, passages, date/geo tokens) cannot be overridden.
@@ -42,7 +45,7 @@ impl ChatCompletionRequestMetadata {
 pub struct ChatCompletionRequestMetadataBuilder {
     anonymous: Option<bool>,
     conversation: Option<String>,
-    language: Option<String>,
+    language: Option<ChatCompletionRequestMetadataLanguage>,
     max_memories: Option<i64>,
     parent_url: Option<String>,
     parent_host: Option<String>,
@@ -50,6 +53,7 @@ pub struct ChatCompletionRequestMetadataBuilder {
     device: Option<String>,
     referral_code: Option<String>,
     shared_prompt: Option<i64>,
+    responder_id: Option<i64>,
     translation: Option<String>,
     variables: Option<HashMap<String, Option<String>>>,
 }
@@ -65,8 +69,8 @@ impl ChatCompletionRequestMetadataBuilder {
         self
     }
 
-    pub fn language(mut self, value: impl Into<String>) -> Self {
-        self.language = Some(value.into());
+    pub fn language(mut self, value: ChatCompletionRequestMetadataLanguage) -> Self {
+        self.language = Some(value);
         self
     }
 
@@ -105,6 +109,11 @@ impl ChatCompletionRequestMetadataBuilder {
         self
     }
 
+    pub fn responder_id(mut self, value: i64) -> Self {
+        self.responder_id = Some(value);
+        self
+    }
+
     pub fn translation(mut self, value: impl Into<String>) -> Self {
         self.translation = Some(value.into());
         self
@@ -128,6 +137,7 @@ impl ChatCompletionRequestMetadataBuilder {
             device: self.device,
             referral_code: self.referral_code,
             shared_prompt: self.shared_prompt,
+            responder_id: self.responder_id,
             translation: self.translation,
             variables: self.variables,
         })

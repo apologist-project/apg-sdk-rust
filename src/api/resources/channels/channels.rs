@@ -151,6 +151,108 @@ impl ChannelsClient {
             .await
     }
 
+    /// Returns the status of the Manychat channel. Used as a lightweight health/verification endpoint.
+    ///
+    /// # Arguments
+    ///
+    /// * `id` - The channel id
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use apologist::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ApologistAgentClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .channels
+    ///         .get_manychat_channel_status(&"id".to_string(), None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn get_manychat_channel_status(
+        &self,
+        id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<GetManychatChannelStatusResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                &format!("channels/{}/manychat", id),
+                None,
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Receives a Manychat External Request for the channel. Manychat owns the contact on Instagram, Messenger, WhatsApp, or Telegram. This Agent replies with Manychat sendContent. Requests are verified with `X-Manychat-Webhook-Secret` when a webhook secret is configured. Otherwise the webhook URL must include an `api_key`. The route acknowledges immediately and processes the message asynchronously. Empty text is ignored.
+    ///
+    /// # Arguments
+    ///
+    /// * `channel_id` - The channel id
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use apologist::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = ApologistAgentClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .channels
+    ///         .receive_manychat_webhook(
+    ///             &"91".to_string(),
+    ///             &ManychatWebhookPayload {
+    ///                 subscriber_id: Some(ManychatWebhookPayloadSubscriberId::Integer(123456789)),
+    ///                 last_input_text: Some("Hello from Manychat".to_string()),
+    ///                 ..Default::default()
+    ///             },
+    ///             Some(
+    ///                 RequestOptions::new()
+    ///                     .additional_header("X-Manychat-Webhook-Secret", "manychat-webhook-secret"),
+    ///             ),
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn receive_manychat_webhook(
+        &self,
+        channel_id: &str,
+        request: &ManychatWebhookPayload,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                &format!("channels/{}/manychat", channel_id),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
     /// Returns the status of the Discord channel. Used as a lightweight health/verification endpoint.
     ///
     /// # Arguments

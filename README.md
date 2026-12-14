@@ -26,7 +26,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-apologist = "0.0.19"
+apologist = "0.0.22"
 ```
 
 Or install via cargo:

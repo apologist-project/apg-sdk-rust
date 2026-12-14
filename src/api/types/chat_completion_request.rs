@@ -17,6 +17,9 @@ pub struct ChatCompletionRequest {
     pub max_completion_tokens: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_tokens: Option<i64>,
+    /// Retrieval-source cap for this request. Replaces the responder's Max Sources. 0 includes no sources, including sources carried forward from earlier turns. Omit this field to keep the responder setting.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub num_sources: Option<i64>,
     /// Chat messages in OpenAI format. Required when `prompt` is omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub messages: Option<Vec<ChatMessage>>,
@@ -84,6 +87,7 @@ pub struct ChatCompletionRequestBuilder {
     top_logprobs: Option<i64>,
     max_completion_tokens: Option<i64>,
     max_tokens: Option<i64>,
+    num_sources: Option<i64>,
     messages: Option<Vec<ChatMessage>>,
     metadata: Option<ChatCompletionRequestMetadata>,
     modalities: Option<Vec<serde_json::Value>>,
@@ -142,6 +146,11 @@ impl ChatCompletionRequestBuilder {
 
     pub fn max_tokens(mut self, value: i64) -> Self {
         self.max_tokens = Some(value);
+        self
+    }
+
+    pub fn num_sources(mut self, value: i64) -> Self {
+        self.num_sources = Some(value);
         self
     }
 
@@ -270,6 +279,7 @@ impl ChatCompletionRequestBuilder {
             top_logprobs: self.top_logprobs,
             max_completion_tokens: self.max_completion_tokens,
             max_tokens: self.max_tokens,
+            num_sources: self.num_sources,
             messages: self.messages,
             metadata: self.metadata,
             modalities: self.modalities,

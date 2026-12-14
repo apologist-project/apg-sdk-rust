@@ -159,7 +159,7 @@ async fn main() {
 <dl>
 <dd>
 
-**language:** `Option<String>` 
+**language:** `Option<String>` — A 2-letter code, a 3-letter code, or a locale. Matched as the stored tag.
     
 </dd>
 </dl>
@@ -323,6 +323,14 @@ async fn main() {
 <dd>
 
 **max_tokens:** `Option<Option<i64>>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**num_sources:** `Option<Option<i64>>` — Retrieval-source cap for this request. Replaces the responder's Max Sources. 0 includes no sources, including sources carried forward from earlier turns. Omit this field to keep the responder setting.
     
 </dd>
 </dl>
@@ -2041,7 +2049,7 @@ async fn main() {
 <dl>
 <dd>
 
-**language:** `Option<Option<String>>` — ISO language code, or `auto` to detect from the prompt.
+**language:** `Option<Option<CtaMatchRequestLanguage>>` — Language code, `auto` to detect from the prompt, or a language id. A numeric string is a code.
     
 </dd>
 </dl>
@@ -3720,6 +3728,167 @@ async fn main() {
 <dd>
 
 **meta:** `Option<ChatwootConversationMeta>` — Top-level conversation meta on conversation events.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.channels.<a href="/src/api/resources/channels/client.rs">get_manychat_channel_status</a>(id: String) -> Result&lt;GetManychatChannelStatusResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the status of the Manychat channel. Used as a lightweight health/verification endpoint.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use apologist::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        api_key: Some("<value>".to_string()),
+        ..Default::default()
+    };
+    let client = ApologistAgentClient::new(config).expect("Failed to build client");
+    client
+        .channels
+        .get_manychat_channel_status(&"id".to_string(), None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `String` — The channel id
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.channels.<a href="/src/api/resources/channels/client.rs">receive_manychat_webhook</a>(channel_id: String, request: ManychatWebhookPayload) -> Result&lt;(), ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Receives a Manychat External Request for the channel. Manychat owns the contact on Instagram, Messenger, WhatsApp, or Telegram. This Agent replies with Manychat sendContent. Requests are verified with `X-Manychat-Webhook-Secret` when a webhook secret is configured. Otherwise the webhook URL must include an `api_key`. The route acknowledges immediately and processes the message asynchronously. Empty text is ignored.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use apologist::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        api_key: Some("<value>".to_string()),
+        ..Default::default()
+    };
+    let client = ApologistAgentClient::new(config).expect("Failed to build client");
+    client
+        .channels
+        .receive_manychat_webhook(
+            &"91".to_string(),
+            &ManychatWebhookPayload {
+                subscriber_id: Some(ManychatWebhookPayloadSubscriberId::Integer(123456789)),
+                last_input_text: Some("Hello from Manychat".to_string()),
+                ..Default::default()
+            },
+            Some(
+                RequestOptions::new()
+                    .additional_header("X-Manychat-Webhook-Secret", "manychat-webhook-secret"),
+            ),
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**channel_id:** `String` — The channel id
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**subscriber_id:** `Option<ManychatWebhookPayloadSubscriberId>` — Manychat subscriber id. The Agent stores this as the contact.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**last_input_text:** `Option<String>` — The contact's latest message. Empty text is ignored.
     
 </dd>
 </dl>

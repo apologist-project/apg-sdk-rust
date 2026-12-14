@@ -8,8 +8,9 @@ pub struct CorpusSearchRequestFilters {
     pub ids: Option<Vec<i64>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub types: Option<Vec<String>>,
+    /// Language codes or language ids. A numeric string is a code.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub languages: Option<Vec<String>>,
+    pub languages: Option<Vec<CorpusSearchRequestFiltersLanguagesItem>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub collection_ids: Option<Vec<i64>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -32,7 +33,7 @@ pub struct CorpusSearchRequestFiltersBuilder {
     model: Option<String>,
     ids: Option<Vec<i64>>,
     types: Option<Vec<String>>,
-    languages: Option<Vec<String>>,
+    languages: Option<Vec<CorpusSearchRequestFiltersLanguagesItem>>,
     collection_ids: Option<Vec<i64>>,
     contributor_ids: Option<Vec<i64>>,
     category_ids: Option<Vec<i64>>,
@@ -55,7 +56,7 @@ impl CorpusSearchRequestFiltersBuilder {
         self
     }
 
-    pub fn languages(mut self, value: Vec<String>) -> Self {
+    pub fn languages(mut self, value: Vec<CorpusSearchRequestFiltersLanguagesItem>) -> Self {
         self.languages = Some(value);
         self
     }

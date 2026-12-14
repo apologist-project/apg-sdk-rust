@@ -8,9 +8,9 @@ pub struct CtaMatchRequest {
     pub client: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub device: Option<String>,
-    /// ISO language code, or `auto` to detect from the prompt.
+    /// Language code, `auto` to detect from the prompt, or a language id. A numeric string is a code.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub language: Option<String>,
+    pub language: Option<CtaMatchRequestLanguage>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<i64>,
     /// Chat messages in OpenAI format.
@@ -37,7 +37,7 @@ pub struct CtaMatchRequestBuilder {
     conversation: Option<String>,
     client: Option<String>,
     device: Option<String>,
-    language: Option<String>,
+    language: Option<CtaMatchRequestLanguage>,
     limit: Option<i64>,
     messages: Option<Vec<ChatMessage>>,
     session: Option<String>,
@@ -61,8 +61,8 @@ impl CtaMatchRequestBuilder {
         self
     }
 
-    pub fn language(mut self, value: impl Into<String>) -> Self {
-        self.language = Some(value.into());
+    pub fn language(mut self, value: CtaMatchRequestLanguage) -> Self {
+        self.language = Some(value);
         self
     }
 
