@@ -18,6 +18,7 @@ impl ChatClient {
     /// # Arguments
     ///
     /// * `per_page` - Results per page (clamped to 100).
+    /// * `language` - A 2-letter code, a 3-letter code, or a locale. Matched as the stored tag.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns
